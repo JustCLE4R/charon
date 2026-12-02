@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>charon watching the river</title>
+  <defs>
+    <radialGradient id="sky" cx="360" cy="150" r="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3a3f8f"/>
+      <stop offset="0.4" stop-color="#1c1f4d"/>
+      <stop offset="1" stop-color="#080a1c"/>
+    </radialGradient>
+    <radialGradient id="moon" cx="45%" cy="40%" r="60%">
+      <stop offset="0" stop-color="#f4f2ff"/>
+      <stop offset="0.7" stop-color="#c9cdf5"/>
+      <stop offset="1" stop-color="#9aa2e6"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0.5" stop-color="#b8bff7" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#b8bff7" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lanternGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#8dfff0" stop-opacity="0.9"/>
+      <stop offset="0.35" stop-color="#4fe3d4" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#4fe3d4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="soul" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#cffff8" stop-opacity="1"/>
+      <stop offset="0.4" stop-color="#6ff3e6" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#6ff3e6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#22336f"/>
+      <stop offset="1" stop-color="#060918"/>
+    </linearGradient>
+    <linearGradient id="cloak" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a1d42"/>
+      <stop offset="0.5" stop-color="#0b0c20"/>
+      <stop offset="1" stop-color="#040510"/>
+    </linearGradient>
+    <linearGradient id="fog" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b8bff7" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#b8bff7" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#b8bff7" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- sky -->
+  <rect width="512" height="512" fill="url(#sky)"/>
+  <g fill="#e6e9ff">
+    <circle cx="60" cy="50" r="1.5" opacity="0.7"/>
+    <circle cx="130" cy="96" r="1.2" opacity="0.5"/>
+    <circle cx="200" cy="40" r="1.8" opacity="0.8"/>
+    <circle cx="250" cy="120" r="1" opacity="0.5"/>
+    <circle cx="470" cy="60" r="1.6" opacity="0.8"/>
+    <circle cx="440" cy="230" r="1.2" opacity="0.5"/>
+    <circle cx="90" cy="180" r="1.2" opacity="0.6"/>
+    <circle cx="300" cy="30" r="1.2" opacity="0.6"/>
+  </g>
+
+  <!-- moon -->
+  <circle cx="360" cy="150" r="120" fill="url(#halo)"/>
+  <circle cx="360" cy="150" r="64" fill="url(#moon)"/>
+  <g fill="#9aa2e6" opacity="0.35">
+    <circle cx="336" cy="126" r="9"/>
+    <circle cx="392" cy="170" r="6"/>
+    <circle cx="384" cy="122" r="4"/>
+  </g>
+
+  <!-- far shores -->
+  <path d="M0 262 C 50 236, 110 244, 160 230 S 240 236, 280 256 L 280 290 L 0 290 Z" fill="#161a42"/>
+  <path d="M400 276 C 440 250, 480 244, 512 236 L 512 290 L 400 290 Z" fill="#161a42"/>
+  <path d="M0 278 C 70 262, 140 272, 210 266 S 300 276, 330 286 L 330 292 L 0 292 Z" fill="#10132f"/>
+  <path d="M430 286 C 460 274, 490 270, 512 266 L 512 292 L 430 292 Z" fill="#10132f"/>
+
+  <!-- river -->
+  <rect y="286" width="512" height="226" fill="url(#water)"/>
+
+  <!-- moon reflection column -->
+  <g stroke="#c9cdf5" stroke-linecap="round">
+    <path d="M330 300 h60" stroke-width="3" opacity="0.4"/>
+    <path d="M318 314 h84" stroke-width="3" opacity="0.32"/>
+    <path d="M326 330 h66" stroke-width="3" opacity="0.26"/>
+    <path d="M336 348 h46" stroke-width="2.5" opacity="0.2"/>
+    <path d="M342 368 h32" stroke-width="2.5" opacity="0.15"/>
+    <path d="M348 390 h20" stroke-width="2" opacity="0.1"/>
+  </g>
+
+  <!-- gentle current lines -->
+  <g fill="none" stroke="#8fb6ff" stroke-linecap="round">
+    <path d="M40 320 C 90 316, 140 322, 200 318" stroke-width="1.5" opacity="0.22"/>
+    <path d="M420 336 C 450 332, 480 338, 505 334" stroke-width="1.5" opacity="0.2"/>
+    <path d="M250 352 C 280 348, 300 354, 320 350" stroke-width="1.2" opacity="0.18"/>
+    <path d="M400 410 C 430 404, 460 412, 500 406" stroke-width="1.5" opacity="0.16"/>
+  </g>
+
+  <!-- drifting soul lights on the water -->
+  <g>
+    <circle cx="232" cy="306" r="10" fill="url(#soul)"/>
+    <circle cx="232" cy="306" r="1.8" fill="#e8fffb"/>
+    <path d="M226 318 h12" stroke="#8dfff0" stroke-width="1.5" stroke-linecap="round" opacity="0.35"/>
+    <circle cx="452" cy="318" r="8" fill="url(#soul)"/>
+    <circle cx="452" cy="318" r="1.5" fill="#e8fffb"/>
+    <path d="M447 328 h10" stroke="#8dfff0" stroke-width="1.5" stroke-linecap="round" opacity="0.3"/>
+    <circle cx="290" cy="380" r="13" fill="url(#soul)"/>
+    <circle cx="290" cy="380" r="2.2" fill="#e8fffb"/>
+    <path d="M282 396 h16" stroke="#8dfff0" stroke-width="2" stroke-linecap="round" opacity="0.35"/>
+  </g>
+
+  <!-- mist -->
+  <ellipse cx="200" cy="290" rx="240" ry="14" fill="url(#fog)"/>
+  <ellipse cx="400" cy="300" rx="160" ry="10" fill="url(#fog)"/>
+
+  <!-- boat prow, curling up at bottom right -->
+  <path d="M300 512 C 360 500, 420 470, 456 430 C 470 414, 476 396, 470 380 C 486 384, 494 402, 490 422 C 482 462, 440 500, 400 512 Z" fill="#05060f"/>
+  <path d="M330 506 C 380 494, 430 466, 460 430" stroke="#2a2f6b" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.8"/>
+
+  <!-- pole and lantern -->
+  <path d="M236 512 L 300 196" stroke="#0b0d22" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="318" cy="238" r="70" fill="url(#lanternGlow)"/>
+  <path d="M300 196 L 318 198 L 318 214" stroke="#0b0d22" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="306" y="214" width="24" height="6" rx="2" fill="#0b0d22"/>
+  <rect x="308" y="220" width="20" height="30" rx="5" fill="#bffff6"/>
+  <rect x="312" y="224" width="12" height="22" rx="4" fill="#ffffff"/>
+  <rect x="306" y="250" width="24" height="6" rx="2" fill="#0b0d22"/>
+  <!-- lantern reflection -->
+  <g stroke="#8dfff0" stroke-linecap="round">
+    <path d="M306 430 h24" stroke-width="2.5" opacity="0.3"/>
+    <path d="M311 444 h14" stroke-width="2" opacity="0.2"/>
+  </g>
+
+  <!-- Charon from behind, hood turned toward the river -->
+  <path d="M138 250
+           C 96 258, 62 294, 58 336
+           C 56 360, 50 380, 36 404
+           C 18 436, 0 460, 0 512
+           L 270 512
+           C 266 470, 250 440, 232 412
+           C 214 384, 196 360, 190 334
+           C 184 294, 168 266, 138 250 Z" fill="url(#cloak)"/>
+  <!-- moonlit rim on the hood -->
+  <path d="M140 254 C 166 266, 184 296, 190 334 C 194 356, 206 378, 220 398" stroke="#b8bff7" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.4"/>
+  <!-- hood fold -->
+  <path d="M96 300 C 104 330, 104 360, 92 392" stroke="#1f2350" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.8"/>
+  <!-- hand on pole -->
+  <ellipse cx="250" cy="446" rx="13" ry="11" fill="#0b0d22"/>
+  <path d="M206 452 C 222 446, 236 444, 250 446 L 248 460 C 232 460, 218 462, 206 468 Z" fill="#0b0d22"/>
+</svg>

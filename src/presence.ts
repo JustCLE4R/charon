@@ -15,6 +15,7 @@ export function buildPresence(saved: SavedPresence | null): PresenceData {
     saved.type === 'Custom'
       ? // Custom statuses display `state`; `name` is required by the API but not shown.
         { type: ActivityType.Custom, name: 'Custom Status', state: saved.text }
-      : { type: ACTIVITY_TYPE_MAP[saved.type], name: saved.text };
+      : // Bots may only set name/state/type/url; `state` renders as a second line under the name.
+        { type: ACTIVITY_TYPE_MAP[saved.type], name: saved.text, ...(saved.detail ? { state: saved.detail } : {}) };
   return { status: saved.status, activities: [activity] };
 }

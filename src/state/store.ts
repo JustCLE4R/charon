@@ -16,6 +16,8 @@ export interface SavedPresence {
   type: ActivityKind;
   text: string;
   status: PresenceStatusKind;
+  /** Optional second line shown under the activity (ignored for Custom, whose text already uses it). */
+  detail?: string;
 }
 
 export interface BotState {
@@ -75,6 +77,9 @@ export function sanitizeState(raw: unknown): BotState {
       text: p.text.slice(0, 128),
       status: isOneOf(PRESENCE_STATUSES, p.status) ? p.status : 'online',
     };
+    if (typeof p.detail === 'string' && p.detail.trim() !== '' && p.type !== 'Custom') {
+      state.presence.detail = p.detail.slice(0, 128);
+    }
   }
   // Standby without a target is meaningless.
   if (!state.guildId || !state.channelId) state.standbyActive = false;

@@ -78,6 +78,8 @@ export class VoiceManager {
     this.client.on(Events.VoiceStateUpdate, (oldState, newState) => this.onVoiceStateUpdate(oldState, newState));
     // A gateway reconnect destroys voice adapters; make sure we come back once the shard is up.
     const nudge = (): void => {
+      // The first ShardReady fires before ClientReady; resume() handles startup.
+      if (!this.client.isReady()) return;
       if (this.shouldBeConnected() && !this.connection && !this.reconnectTimer) this.scheduleReconnect(1_000, 'gateway back');
     };
     this.client.on(Events.ShardResume, nudge);
@@ -118,7 +120,8 @@ export class VoiceManager {
     this.reconnectAttempt = 0;
     this.manualEvents = [];
     this.lastError = null;
-    if (previous.channelId !== channelId || previous.guildId !== guildId) {
+    // A fresh /join starts a new session; only drops while standby is already on count as reconnects.
+    if (!previous.standbyActive || previous.channelId !== channelId || previous.guildId !== guildId) {
       this.readyOnceForTarget = false;
       this.sessionStartedAt = null;
     }
@@ -315,7 +318,8 @@ export class VoiceManager {
     this.lastError = null;
 
     const now = Date.now();
-    if (this.sessionStartedAt === null) {
+    const newSession = this.sessionStartedAt === null;
+    if (newSession) {
       this.sessionStartedAt = now;
       if (this.readyOnceForTarget) {
         await this.store.update({ reconnectCount: st.reconnectCount + 1 }).catch((err: unknown) => {
@@ -328,7 +332,7 @@ export class VoiceManager {
     const downSince = this.disconnectedSince;
     const alerted = this.outageAlertSent;
     this.clearOutage();
-    this.log.info(`Connected to target channel ${st.channelId} (self-muted, self-deafened)`);
+    if (newSession) this.log.info(`Connected to target channel ${st.channelId} (self-muted, self-deafened)`);
     if (alerted && downSince !== null) {
       await this.telehook.alert(
         'recovered',

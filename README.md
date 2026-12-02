@@ -58,7 +58,8 @@ npm run build && npm start     # or: npm run dev
 | `/join [channel]` | Joins `channel`, or your current voice channel if you leave it out. Saves it as the target and turns standby on. |
 | `/leave` | Leaves voice and turns standby off. The bot won't rejoin until the next `/join`. |
 | `/mode <auto-rejoin\|stay-disconnected>` | Sets what happens when someone moves or disconnects the bot. |
-| `/activity <type> <text> [status]` | Sets the bot's presence (Playing/Listening/Watching/Competing/Custom; online/idle/dnd). It's restored after restarts. |
+| `/activity set <type> <text> [status] [detail]` | Sets the bot's presence (Playing/Listening/Watching/Competing/Custom; online/idle/dnd). `detail` adds a second line under the activity. It's restored after restarts. Discord doesn't let bots show activity images. |
+| `/activity clear` | Removes the activity and goes back to plain online. |
 | `/status` | Shows the connection, target channel, session uptime, reconnect count, mode and teleHook status. |
 
 ## How disconnects are handled

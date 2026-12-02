@@ -1,7 +1,14 @@
-import { MessageFlags, time, TimestampStyles } from 'discord.js';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { AttachmentBuilder, MessageFlags, time, TimestampStyles } from 'discord.js';
 import { formatDuration } from '../voice/policy.js';
 import { adminCommand, embed } from './common.js';
 import type { Command } from './types.js';
+
+/** River scene shown as the embed thumbnail; same path from src/commands (tsx) and dist/commands. */
+const RIVER_IMAGE_NAME = 'charon-river.png';
+const RIVER_IMAGE_PATH = path.resolve(__dirname, '../../assets/charon-river-512.png');
+const hasRiverImage = existsSync(RIVER_IMAGE_PATH);
 
 export const status: Command = {
   data: adminCommand('status', 'Show voice standby status'),
@@ -38,6 +45,11 @@ export const status: Command = {
       { name: 'Standby', value: s.standbyActive ? 'on' : 'off', inline: true },
       { name: 'teleHook alerts', value: alerts.slice(0, 1024) },
     );
-    await interaction.reply({ embeds: [e], flags: MessageFlags.Ephemeral });
+    const files: AttachmentBuilder[] = [];
+    if (hasRiverImage) {
+      files.push(new AttachmentBuilder(RIVER_IMAGE_PATH, { name: RIVER_IMAGE_NAME }));
+      e.setThumbnail(`attachment://${RIVER_IMAGE_NAME}`);
+    }
+    await interaction.reply({ embeds: [e], files, flags: MessageFlags.Ephemeral });
   },
 };

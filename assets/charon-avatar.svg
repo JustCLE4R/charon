@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>charon</title>
+  <defs>
+    <radialGradient id="sky" cx="50%" cy="38%" r="70%">
+      <stop offset="0" stop-color="#3a3f8f"/>
+      <stop offset="0.45" stop-color="#1c1f4d"/>
+      <stop offset="1" stop-color="#080a1c"/>
+    </radialGradient>
+    <radialGradient id="moon" cx="45%" cy="40%" r="60%">
+      <stop offset="0" stop-color="#f4f2ff"/>
+      <stop offset="0.7" stop-color="#c9cdf5"/>
+      <stop offset="1" stop-color="#9aa2e6"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0.55" stop-color="#b8bff7" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#b8bff7" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lanternGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#8dfff0" stop-opacity="0.9"/>
+      <stop offset="0.35" stop-color="#4fe3d4" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#4fe3d4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1f2f6e"/>
+      <stop offset="1" stop-color="#070a1f"/>
+    </linearGradient>
+    <linearGradient id="cloak" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#151735"/>
+      <stop offset="1" stop-color="#05060f"/>
+    </linearGradient>
+  </defs>
+
+  <!-- sky -->
+  <rect width="512" height="512" fill="url(#sky)"/>
+
+  <!-- stars -->
+  <g fill="#e6e9ff">
+    <circle cx="110" cy="150" r="2"/>
+    <circle cx="150" cy="96" r="1.5" opacity="0.7"/>
+    <circle cx="392" cy="210" r="1.6" opacity="0.8"/>
+    <circle cx="84" cy="232" r="1.4" opacity="0.6"/>
+    <circle cx="420" cy="290" r="1.2" opacity="0.6"/>
+    <circle cx="200" cy="70" r="1.2" opacity="0.6"/>
+    <circle cx="300" cy="62" r="1.8" opacity="0.8"/>
+  </g>
+
+  <!-- moon -->
+  <circle cx="246" cy="206" r="150" fill="url(#halo)"/>
+  <circle cx="246" cy="206" r="108" fill="url(#moon)"/>
+  <g fill="#9aa2e6" opacity="0.35">
+    <circle cx="206" cy="160" r="14"/>
+    <circle cx="300" cy="236" r="10"/>
+    <circle cx="290" cy="150" r="7"/>
+  </g>
+
+  <!-- river -->
+  <path d="M0 352 C 60 340, 110 362, 170 352 S 290 340, 350 352 S 460 364, 512 350 L512 512 L0 512 Z" fill="url(#water)"/>
+  <!-- moon + lantern reflections -->
+  <g stroke-linecap="round" fill="none">
+    <path d="M196 392 h56" stroke="#c9cdf5" stroke-width="4" opacity="0.35"/>
+    <path d="M214 414 h34" stroke="#c9cdf5" stroke-width="3" opacity="0.25"/>
+    <path d="M226 434 h18" stroke="#c9cdf5" stroke-width="3" opacity="0.18"/>
+    <path d="M346 398 h30" stroke="#8dfff0" stroke-width="4" opacity="0.45"/>
+    <path d="M352 418 h18" stroke="#8dfff0" stroke-width="3" opacity="0.3"/>
+  </g>
+
+  <!-- pole (behind figure) -->
+  <path d="M352 112 L170 440" stroke="#0b0d22" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- ferryman -->
+  <path d="M232 140
+           C 206 140, 190 164, 190 192
+           L 186 226
+           C 172 262, 160 304, 156 346
+           L 312 346
+           C 306 304, 292 264, 280 228
+           L 276 190
+           C 276 162, 260 140, 232 140 Z" fill="url(#cloak)"/>
+  <!-- hood opening -->
+  <path d="M232 168 C 216 168, 208 182, 208 198 C 208 216, 220 230, 232 230 C 244 230, 256 216, 256 198 C 256 182, 248 168, 232 168 Z" fill="#000"/>
+  <!-- eyes -->
+  <g fill="#8dfff0">
+    <ellipse cx="223" cy="200" rx="3.4" ry="2.4"/>
+    <ellipse cx="241" cy="200" rx="3.4" ry="2.4"/>
+  </g>
+  <!-- arm + hand on pole -->
+  <path d="M262 236 C 280 246, 292 252, 300 256 L 296 270 C 284 266, 268 260, 252 250 Z" fill="#0b0d22"/>
+  <circle cx="300" cy="262" r="9" fill="#0b0d22"/>
+
+  <!-- lantern -->
+  <circle cx="368" cy="160" r="62" fill="url(#lanternGlow)"/>
+  <path d="M352 112 L372 112 L372 128" stroke="#0b0d22" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="360" y="128" width="24" height="6" rx="2" fill="#0b0d22"/>
+  <rect x="362" y="134" width="20" height="30" rx="5" fill="#bffff6"/>
+  <rect x="366" y="138" width="12" height="22" rx="4" fill="#ffffff"/>
+  <rect x="360" y="164" width="24" height="6" rx="2" fill="#0b0d22"/>
+
+  <!-- boat -->
+  <path d="M104 336
+           C 100 326, 104 318, 112 316
+           C 116 326, 122 334, 132 340
+           L 392 340
+           C 404 334, 412 326, 418 318
+           C 424 326, 420 340, 412 348
+           C 380 388, 320 398, 256 398
+           C 190 398, 132 386, 104 336 Z" fill="#05060f"/>
+  <path d="M140 352 C 190 372, 320 374, 384 352" stroke="#2a2f6b" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.8"/>
+</svg>

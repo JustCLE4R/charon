@@ -1,0 +1,17 @@
+services:
+  charon:
+    build: .
+    image: charon:latest
+    container_name: charon
+    restart: unless-stopped
+    env_file: .env
+    init: true            # forwards SIGTERM to node and reaps zombies
+    stop_grace_period: 15s
+    volumes:
+      - ./data:/app/data
+    mem_limit: 256m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

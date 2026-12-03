@@ -29,12 +29,23 @@ export async function startHealthServer(options: {
       return;
     }
 
-    const result = options.evaluate();
-    res.writeHead(result.httpStatus, {
+    let httpStatus: number;
+    let body: object;
+    try {
+      const result = options.evaluate();
+      httpStatus = result.httpStatus;
+      body = result.payload;
+    } catch (err) {
+      // Never let a health-check bug crash the bot, and never leak error details to callers.
+      log.error(`Health evaluation failed: ${err instanceof Error ? (err.stack ?? err.message) : String(err)}`);
+      httpStatus = 503;
+      body = { status: 'down', service: 'charon', timestamp: new Date().toISOString() };
+    }
+    res.writeHead(httpStatus, {
       'content-type': 'application/json; charset=utf-8',
       'cache-control': 'no-store',
     });
-    res.end(JSON.stringify(result.payload));
+    res.end(JSON.stringify(body));
   });
 
   await new Promise<void>((resolve, reject) => {

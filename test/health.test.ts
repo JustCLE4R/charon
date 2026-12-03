@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { evaluateHealth, type HealthEvaluationInput } from '../src/health/evaluate.js';
 import { startHealthServer } from '../src/health/server.js';
+import { silentLogger } from '../src/logger.js';
 
 function makeInput(overrides: Partial<HealthEvaluationInput> = {}): HealthEvaluationInput {
   return {
@@ -166,6 +167,41 @@ describe('startHealthServer', () => {
 
       const notFound = await fetch(`http://127.0.0.1:${handle.port}/other`);
       expect(notFound.status).toBe(404);
+    } finally {
+      await handle.close();
+    }
+  });
+
+  it('answers 503 down without details when evaluate throws, and keeps serving', async () => {
+    let fail = true;
+    const errors: string[] = [];
+    const log = { ...silentLogger, error: (msg: string) => errors.push(msg) };
+    const handle = await startHealthServer({
+      host: '127.0.0.1',
+      port: 0,
+      evaluate: () => {
+        if (fail) throw new Error('boom: guild 123456789012345678');
+        return evaluateHealth(makeInput());
+      },
+      log,
+    });
+
+    try {
+      const res = await fetch(`http://127.0.0.1:${handle.port}/health`);
+      expect(res.status).toBe(503);
+      expect(res.headers.get('content-type')).toContain('application/json');
+      const text = await res.text();
+      const body = JSON.parse(text);
+      expect(body).toEqual({ status: 'down', service: 'charon', timestamp: expect.any(String) });
+      expect(Number.isNaN(Date.parse(body.timestamp))).toBe(false);
+      expect(text).not.toContain('boom');
+      expect(text).not.toContain('123456789012345678');
+      expect(errors.join('\n')).toContain('boom');
+
+      fail = false;
+      const next = await fetch(`http://127.0.0.1:${handle.port}/health`);
+      expect(next.status).toBe(200);
+      expect(await next.json()).toMatchObject({ status: 'ok' });
     } finally {
       await handle.close();
     }

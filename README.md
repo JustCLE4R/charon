@@ -93,6 +93,11 @@ Charon exposes a minimal internal HTTP endpoint at `GET /health` (default `0.0.0
 
 Status rules: `ok` (`200`) when the Discord gateway is ready and standby is either off or connected; `degraded` (`200`) while reconnecting within `DISCONNECT_ALERT_SECONDS`; `down` (`503`) if the gateway is not ready or disconnected longer than `DISCONNECT_ALERT_SECONDS`. No guild IDs, channel IDs, user IDs, or tokens are ever returned.
 
+The Docker healthcheck in `docker-compose.yml` reads `HEALTH_PORT` from the container environment at runtime, so it follows whatever port you set. Two consequences:
+
+- `HEALTH_PORT=0` disables the health server, so the Docker healthcheck will report the container as **unhealthy** (and Atlas will report Charon down).
+- If you change `HEALTH_PORT`, also update the Charon URL in Atlas's `config/monitors.yaml` (default `http://charon:8080/health`). Never publish the port to the host; Atlas reaches it over `atlas_net`.
+
 ## Development
 
 ```bash

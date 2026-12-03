@@ -24,6 +24,8 @@ export interface AppConfig {
   logLevel: LogLevel;
   disconnectAlertMs: number;
   botName: string;
+  healthHost: string;
+  healthPort: number;
   telehook: TeleHookConfig;
 }
 
@@ -111,6 +113,16 @@ export function loadTeleHookConfig(env: Env = process.env): TeleHookConfig {
   return { ...base, url: normalizeTeleHookUrl(rawUrl), chatIds: [...new Set(chatIds)], disabledReason: null };
 }
 
+function portInt(env: Env, key: string, fallback: number): number {
+  const raw = str(env, key);
+  if (raw === undefined) return fallback;
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value < 0 || value > 65535) {
+    throw new ConfigError(`${key} must be an integer between 0 and 65535 (got "${raw}")`);
+  }
+  return value;
+}
+
 export function loadConfig(env: Env = process.env): AppConfig {
   const logLevel = (str(env, 'LOG_LEVEL') ?? 'info').toLowerCase();
   if (!isLogLevel(logLevel)) throw new ConfigError('LOG_LEVEL must be one of debug, info, warn, error');
@@ -120,6 +132,8 @@ export function loadConfig(env: Env = process.env): AppConfig {
     logLevel,
     disconnectAlertMs: positiveInt(env, 'DISCONNECT_ALERT_SECONDS', 60) * 1000,
     botName: str(env, 'BOT_NAME') ?? 'charon',
+    healthHost: str(env, 'HEALTH_HOST') ?? '0.0.0.0',
+    healthPort: portInt(env, 'HEALTH_PORT', 8080),
     telehook: loadTeleHookConfig(env),
   };
 }

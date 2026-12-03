@@ -82,6 +82,17 @@ The bot sends `POST {TELEHOOK_URL}/api/send` with `{"chat_ids": [...], "message"
 
 Alerts of the same kind are sent at most once per `TELEHOOK_COOLDOWN_SECONDS` (default 300). teleHook has no authentication of its own. If you put it behind an auth proxy, set `TELEHOOK_AUTH_HEADER` (for example `Authorization: Basic …`). If `TELEHOOK_URL` or `TELEHOOK_CHAT_IDS` is empty, alerts are turned off and the bot logs a warning.
 
+## Health endpoint
+
+Charon exposes a minimal internal HTTP endpoint at `GET /health` (default `0.0.0.0:8080`; never published to the host) for Docker healthchecks and [Atlas](https://status.yudistira.dev), which monitors Charon over the shared `atlas_net` Docker network.
+
+| Env var | Default | Description |
+| --- | --- | --- |
+| `HEALTH_PORT` | `8080` | Port for `GET /health` (`0` disables the health server) |
+| `HEALTH_HOST` | `0.0.0.0` | Bind host inside the container |
+
+Status rules: `ok` (`200`) when the Discord gateway is ready and standby is either off or connected; `degraded` (`200`) while reconnecting within `DISCONNECT_ALERT_SECONDS`; `down` (`503`) if the gateway is not ready or disconnected longer than `DISCONNECT_ALERT_SECONDS`. No guild IDs, channel IDs, user IDs, or tokens are ever returned.
+
 ## Development
 
 ```bash

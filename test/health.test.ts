@@ -1,0 +1,126 @@
+import { describe, expect, it } from 'vitest';
+import { evaluateHealth, type HealthEvaluationInput } from '../src/health/evaluate.js';
+import { startHealthServer } from '../src/health/server.js';
+
+function makeInput(overrides: Partial<HealthEvaluationInput> = {}): HealthEvaluationInput {
+  return {
+    gatewayReady: true,
+    voice: {
+      standbyActive: true,
+      connectedToTarget: true,
+      disconnectedSince: null,
+      connectionStatus: 'ready' as HealthEvaluationInput['voice']['connectionStatus'],
+      nextReconnectAt: null,
+    },
+    disconnectAlertMs: 60_000,
+    nowMs: 1_700_000_000_000,
+    uptimeSeconds: 123.9,
+    ...overrides,
+  };
+}
+
+describe('evaluateHealth', () => {
+  it('returns ok (200) when gateway is ready and connected to target', () => {
+    const res = evaluateHealth(makeInput());
+    expect(res.httpStatus).toBe(200);
+    expect(res.payload).toEqual({
+      status: 'ok',
+      service: 'charon',
+      timestamp: '2023-11-14T22:13:20.000Z',
+      gateway: 'ready',
+      standby: true,
+      voice: 'connected',
+      uptimeSeconds: 123,
+    });
+  });
+
+  it('returns ok (200) when gateway is ready and standby is off', () => {
+    const res = evaluateHealth(
+      makeInput({
+        voice: {
+          standbyActive: false,
+          connectedToTarget: false,
+          disconnectedSince: null,
+          connectionStatus: 'none',
+          nextReconnectAt: null,
+        },
+      }),
+    );
+    expect(res.httpStatus).toBe(200);
+    expect(res.payload.status).toBe('ok');
+    expect(res.payload.standby).toBe(false);
+    expect(res.payload.voice).toBe('disconnected');
+  });
+
+  it('returns degraded (200) when standby is on and reconnecting within disconnectAlertMs', () => {
+    const now = 1_700_000_000_000;
+    const res = evaluateHealth(
+      makeInput({
+        nowMs: now,
+        voice: {
+          standbyActive: true,
+          connectedToTarget: false,
+          disconnectedSince: now - 20_000,
+          connectionStatus: 'none',
+          nextReconnectAt: now + 3_000,
+        },
+      }),
+    );
+    expect(res.httpStatus).toBe(200);
+    expect(res.payload.status).toBe('degraded');
+    expect(res.payload.voice).toBe('reconnecting');
+  });
+
+  it('returns down (503) when disconnected longer than disconnectAlertMs', () => {
+    const now = 1_700_000_000_000;
+    const res = evaluateHealth(
+      makeInput({
+        nowMs: now,
+        voice: {
+          standbyActive: true,
+          connectedToTarget: false,
+          disconnectedSince: now - 65_000,
+          connectionStatus: 'none',
+          nextReconnectAt: null,
+        },
+      }),
+    );
+    expect(res.httpStatus).toBe(503);
+    expect(res.payload.status).toBe('down');
+    expect(res.payload.voice).toBe('disconnected');
+  });
+
+  it('returns down (503) when Discord gateway is not ready', () => {
+    const res = evaluateHealth(makeInput({ gatewayReady: false }));
+    expect(res.httpStatus).toBe(503);
+    expect(res.payload.status).toBe('down');
+    expect(res.payload.gateway).toBe('not-ready');
+  });
+});
+
+describe('startHealthServer', () => {
+  it('serves 200 and 503 on GET /health, 404 elsewhere, and closes cleanly', async () => {
+    let mode: 'ok' | 'down' = 'ok';
+    const handle = await startHealthServer({
+      host: '127.0.0.1',
+      port: 0,
+      evaluate: () => evaluateHealth(makeInput({ gatewayReady: mode === 'ok' })),
+    });
+
+    try {
+      const okRes = await fetch(`http://127.0.0.1:${handle.port}/health`);
+      expect(okRes.status).toBe(200);
+      expect(await okRes.json()).toMatchObject({ status: 'ok', service: 'charon' });
+
+      mode = 'down';
+      const downRes = await fetch(`http://127.0.0.1:${handle.port}/health`);
+      expect(downRes.status).toBe(503);
+      expect(await downRes.json()).toMatchObject({ status: 'down', service: 'charon' });
+
+      const notFound = await fetch(`http://127.0.0.1:${handle.port}/other`);
+      expect(notFound.status).toBe(404);
+    } finally {
+      await handle.close();
+    }
+  });
+});

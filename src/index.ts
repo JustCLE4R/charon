@@ -12,6 +12,8 @@ import { commandMap } from './commands/index.js';
 import { embed } from './commands/common.js';
 import type { CommandContext } from './commands/types.js';
 import { ConfigError, loadConfig, type AppConfig } from './config.js';
+import { evaluateHealth } from './health/evaluate.js';
+import { startHealthServer, type HealthServerHandle } from './health/server.js';
 import { createLogger, setLogLevel } from './logger.js';
 import { buildPresence } from './presence.js';
 import { TeleHookClient } from './services/telehook.js';
@@ -80,6 +82,23 @@ async function main(): Promise<void> {
   );
   voice.attach();
 
+  let healthServer: HealthServerHandle | null = null;
+  if (config.healthPort > 0) {
+    healthServer = await startHealthServer({
+      host: config.healthHost,
+      port: config.healthPort,
+      evaluate: () =>
+        evaluateHealth({
+          gatewayReady: client.isReady(),
+          voice: voice.status(),
+          disconnectAlertMs: config.disconnectAlertMs,
+          nowMs: Date.now(),
+          uptimeSeconds: process.uptime(),
+        }),
+      log: log.child('health'),
+    });
+  }
+
   // ------------------------------------------------------------ shutdown & fatal errors
   let shuttingDown = false;
   const shutdown = async (reason: string, code: number): Promise<never> => {
@@ -89,6 +108,7 @@ async function main(): Promise<void> {
     const force = setTimeout(() => process.exit(code), 10_000);
     force.unref();
     try {
+      if (healthServer) await within(healthServer.close(), 3_000);
       voice.shutdown();
       await within(store.flush(), 3_000);
       await client.destroy();

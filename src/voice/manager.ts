@@ -37,6 +37,8 @@ export interface VoiceStatusSnapshot {
   sessionStartedAt: number | null;
   disconnectedSince: number | null;
   nextReconnectAt: number | null;
+  /** When standby was last switched on (or resumed after a restart) in this process; null while off. */
+  standbyActiveSince: number | null;
   reconnectCount: number;
 }
 
@@ -57,6 +59,7 @@ export class VoiceManager {
   private sessionStartedAt: number | null = null;
   private readyOnceForTarget = false;
   private disconnectedSince: number | null = null;
+  private standbyActiveSince: number | null = null;
   private outageTimer: NodeJS.Timeout | null = null;
   private outageAlertSent = false;
 
@@ -94,6 +97,7 @@ export class VoiceManager {
       this.log.info('Standby is inactive; waiting for /join');
       return;
     }
+    this.standbyActiveSince = Date.now();
     this.log.info(`Resuming standby in channel ${st.channelId} (guild ${st.guildId})`);
     await this.connectNow();
   }
@@ -115,6 +119,7 @@ export class VoiceManager {
     if (this.connection && previous.guildId && previous.guildId !== guildId) this.destroyConnection();
 
     await this.store.update({ guildId, channelId, standbyActive: true });
+    this.standbyActiveSince = Date.now();
     this.clearReconnectTimer();
     this.clearOutage();
     this.reconnectAttempt = 0;
@@ -136,6 +141,7 @@ export class VoiceManager {
   async leave(): Promise<boolean> {
     const wasActive = this.store.get().standbyActive;
     await this.store.update({ standbyActive: false });
+    this.standbyActiveSince = null;
     this.clearReconnectTimer();
     this.clearOutage();
     this.sessionStartedAt = null;
@@ -162,6 +168,7 @@ export class VoiceManager {
       sessionStartedAt: this.sessionStartedAt,
       disconnectedSince: this.disconnectedSince,
       nextReconnectAt: this.nextReconnectAt,
+      standbyActiveSince: this.standbyActiveSince,
       reconnectCount: st.reconnectCount,
     };
   }
@@ -378,6 +385,7 @@ export class VoiceManager {
   private async standDown(event: 'moved' | 'disconnected', newState: VoiceState): Promise<void> {
     const st = this.store.get();
     await this.store.update({ standbyActive: false });
+    this.standbyActiveSince = null;
     this.clearReconnectTimer();
     this.clearOutage();
     this.sessionStartedAt = null;

@@ -11,6 +11,7 @@ function makeInput(overrides: Partial<HealthEvaluationInput> = {}): HealthEvalua
       disconnectedSince: null,
       connectionStatus: 'ready' as HealthEvaluationInput['voice']['connectionStatus'],
       nextReconnectAt: null,
+      standbyActiveSince: null,
     },
     disconnectAlertMs: 60_000,
     nowMs: 1_700_000_000_000,
@@ -43,6 +44,7 @@ describe('evaluateHealth', () => {
           disconnectedSince: null,
           connectionStatus: 'none',
           nextReconnectAt: null,
+          standbyActiveSince: null,
         },
       }),
     );
@@ -63,6 +65,7 @@ describe('evaluateHealth', () => {
           disconnectedSince: now - 20_000,
           connectionStatus: 'none',
           nextReconnectAt: now + 3_000,
+          standbyActiveSince: null,
         },
       }),
     );
@@ -82,6 +85,7 @@ describe('evaluateHealth', () => {
           disconnectedSince: now - 65_000,
           connectionStatus: 'none',
           nextReconnectAt: null,
+          standbyActiveSince: null,
         },
       }),
     );
@@ -95,6 +99,49 @@ describe('evaluateHealth', () => {
     expect(res.httpStatus).toBe(503);
     expect(res.payload.status).toBe('down');
     expect(res.payload.gateway).toBe('not-ready');
+  });
+
+  describe('standby on, not connected, disconnectedSince unset', () => {
+    const now = 1_700_000_000_000;
+    const notConnected = (standbyActiveSince: number | null, uptimeSeconds: number) =>
+      makeInput({
+        nowMs: now,
+        uptimeSeconds,
+        voice: {
+          standbyActive: true,
+          connectedToTarget: false,
+          disconnectedSince: null,
+          connectionStatus: 'none',
+          nextReconnectAt: null,
+          standbyActiveSince,
+        },
+      });
+
+    it('returns down (503) once standby has been active longer than disconnectAlertMs', () => {
+      const res = evaluateHealth(notConnected(now - 65_000, 3_600));
+      expect(res.httpStatus).toBe(503);
+      expect(res.payload.status).toBe('down');
+      expect(res.payload.voice).toBe('disconnected');
+    });
+
+    it('returns degraded (200) while standby became active within disconnectAlertMs', () => {
+      const res = evaluateHealth(notConnected(now - 20_000, 3_600));
+      expect(res.httpStatus).toBe(200);
+      expect(res.payload.status).toBe('degraded');
+      expect(res.payload.voice).toBe('reconnecting');
+    });
+
+    it('falls back to process start: down (503) after disconnectAlertMs of uptime', () => {
+      const res = evaluateHealth(notConnected(null, 120));
+      expect(res.httpStatus).toBe(503);
+      expect(res.payload.status).toBe('down');
+    });
+
+    it('falls back to process start: degraded (200) within disconnectAlertMs of boot', () => {
+      const res = evaluateHealth(notConnected(null, 10));
+      expect(res.httpStatus).toBe(200);
+      expect(res.payload.status).toBe('degraded');
+    });
   });
 });
 

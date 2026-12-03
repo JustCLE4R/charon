@@ -6,7 +6,7 @@ export type VoiceHealth = 'connected' | 'reconnecting' | 'disconnected';
 
 export interface HealthEvaluationInput {
   gatewayReady: boolean;
-  voice: Pick<VoiceStatusSnapshot, 'standbyActive' | 'connectedToTarget' | 'disconnectedSince' | 'connectionStatus' | 'nextReconnectAt'>;
+  voice: Pick<VoiceStatusSnapshot, 'standbyActive' | 'connectedToTarget' | 'disconnectedSince' | 'connectionStatus' | 'nextReconnectAt' | 'standbyActiveSince'>;
   disconnectAlertMs: number;
   nowMs: number;
   uptimeSeconds: number;
@@ -37,6 +37,14 @@ export function evaluateHealth(input: HealthEvaluationInput): HealthEvaluationRe
   const timestamp = new Date(input.nowMs).toISOString();
   const uptimeSeconds = Math.max(0, Math.floor(input.uptimeSeconds));
 
+  // When the bot should be connected but is not, measure the outage from disconnectedSince.
+  // If no code path set it, fall back to the later of process start and standby activation,
+  // so "should be connected, isn't, for longer than disconnectAlertMs" always reads as down.
+  const processStartMs = input.nowMs - Math.max(0, input.uptimeSeconds) * 1000;
+  const notConnectedSince =
+    input.voice.disconnectedSince ?? Math.max(processStartMs, input.voice.standbyActiveSince ?? processStartMs);
+  const outageExceeded = input.nowMs - notConnectedSince > input.disconnectAlertMs;
+
   let voice: VoiceHealth;
   if (input.voice.connectedToTarget) {
     voice = 'connected';
@@ -46,7 +54,7 @@ export function evaluateHealth(input: HealthEvaluationInput): HealthEvaluationRe
     (input.voice.nextReconnectAt !== null ||
       input.voice.connectionStatus === 'signalling' ||
       input.voice.connectionStatus === 'connecting' ||
-      (input.voice.disconnectedSince !== null && input.nowMs - input.voice.disconnectedSince <= input.disconnectAlertMs))
+      !outageExceeded)
   ) {
     voice = 'reconnecting';
   } else {
@@ -58,10 +66,7 @@ export function evaluateHealth(input: HealthEvaluationInput): HealthEvaluationRe
     status = 'down';
   } else if (!standby || input.voice.connectedToTarget) {
     status = 'ok';
-  } else if (
-    input.voice.disconnectedSince !== null &&
-    input.nowMs - input.voice.disconnectedSince > input.disconnectAlertMs
-  ) {
+  } else if (outageExceeded) {
     status = 'down';
   } else {
     status = 'degraded';
